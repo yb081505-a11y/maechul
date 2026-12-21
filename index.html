@@ -12,13 +12,14 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
-<link rel="preload" href="fonts/gowun-dodum.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/hahmlet.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/spoqa-regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/spoqa-bold.woff2" as="font" type="font/woff2" crossorigin>
 <title>매출 달력</title>
 <meta name="claude:search" content="붙임머리 시술 매출을 달력에 적는 휴대폰 가계부. 하루·주·달 총매출과 정산금·세금 3.3%·실수령액을 자동 계산하고, 정산 탭에서 정산표를 카카오톡으로 보내고 1년 합계를 보며, 손님 탭에서 리터치할 때 된 손님을 알려 준다. 흰색·검정 반투명 유리 디자인, 아래 탭 달력·정산·손님.">
 <style>
-@font-face{font-family:'Gowun Dodum';src:url(fonts/gowun-dodum.woff2) format('woff2');font-weight:400;font-style:normal;font-display:swap}
-@font-face{font-family:'Hahmlet';src:url(fonts/hahmlet.woff2) format('woff2');font-weight:100 900;font-style:normal;font-display:swap}
+@font-face{font-family:'Spoqa Han Sans Neo';src:url(fonts/spoqa-regular.woff2) format('woff2');font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:'Spoqa Han Sans Neo';src:url(fonts/spoqa-medium.woff2) format('woff2');font-weight:500;font-style:normal;font-display:swap}
+@font-face{font-family:'Spoqa Han Sans Neo';src:url(fonts/spoqa-bold.woff2) format('woff2');font-weight:700;font-style:normal;font-display:swap}
 :root{
   --ink:#111111; --sub:#555555; --faint:rgba(0,0,0,.2); --line:rgba(0,0,0,.12); --line2:rgba(0,0,0,.1);
   --glass:linear-gradient(160deg,rgba(255,255,255,.66) 0%,rgba(255,255,255,.36) 100%);
@@ -27,7 +28,7 @@
 header,.cal,button,.chip,.entry,.w,.ask,nav,.li,.p{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 html{background:#EBEBEB}
 html,body{margin:0;color:var(--ink);
-  font-family:'Gowun Dodum',-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",system-ui,sans-serif;
+  font-family:'Spoqa Han Sans Neo',-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",system-ui,sans-serif;
   -webkit-text-size-adjust:100%;}
 body{padding:calc(env(safe-area-inset-top) + 6px) 16px calc(env(safe-area-inset-bottom) + 104px);
   max-width:520px;margin:0 auto;overscroll-behavior-y:none}
@@ -37,7 +38,7 @@ body{padding:calc(env(safe-area-inset-top) + 6px) 16px calc(env(safe-area-inset-
     radial-gradient(60% 30% at 35% 100%,#FFFFFF,transparent 70%),#EBEBEB}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
 button:disabled{opacity:.45;cursor:default}
-.num{font-family:'Hahmlet','Gowun Dodum',Georgia,serif;font-variant-numeric:lining-nums tabular-nums}
+.num{font-variant-numeric:lining-nums tabular-nums;letter-spacing:-0.01em}
 svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 [hidden]{display:none !important}
 
@@ -48,8 +49,8 @@ svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.6;stro
 
 header{display:flex;align-items:center;justify-content:space-between;height:54px}
 .month{display:flex;align-items:center}
-.month h1{font-size:22px;font-weight:600;margin:0}
-.ttl{display:inline-flex;align-items:center;gap:2px;height:44px;padding:0 4px;border-radius:12px;font-weight:600}
+.month h1{font-size:22px;font-weight:700;margin:0}
+.ttl{display:inline-flex;align-items:center;gap:2px;height:44px;padding:0 4px;border-radius:12px;font-weight:700}
 .ttl:active{background:rgba(0,0,0,.06)}
 .ttl svg.dn{width:16px;height:16px;stroke-width:2}
 .icon-btn{width:44px;height:44px;display:grid;place-items:center;border-radius:12px}
@@ -58,7 +59,7 @@ header{display:flex;align-items:center;justify-content:space-between;height:54px
 .head-right{display:flex;align-items:center;gap:4px}
 .pill{height:32px;padding:0 14px;border-radius:16px;font-size:14px}
 .tophead{padding-left:4px}
-.tophead h1{margin:0;font-size:27px;font-weight:600;letter-spacing:-0.01em}
+.tophead h1{margin:0;font-size:27px;font-weight:700;letter-spacing:-0.01em}
 
 .notice{border-radius:20px;padding:14px 16px;margin:6px 0 12px;font-size:14px;line-height:1.6}
 .notice b{font-weight:700}
@@ -71,9 +72,9 @@ header{display:flex;align-items:center;justify-content:space-between;height:54px
 .summary .label{font-size:14px;color:var(--sub);display:flex;justify-content:space-between}
 .bigrow{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:6px 10px;margin:8px 0 12px}
 .big{font-size:32px;font-weight:500;line-height:1;white-space:nowrap}
-.big small{font-family:'Gowun Dodum',sans-serif;font-size:16px;font-weight:400;margin-left:3px}
+.big small{font-size:16px;font-weight:400;margin-left:3px}
 .diff{margin-left:auto;text-align:right;font-size:13px;color:var(--sub);line-height:1.4;white-space:nowrap}
-.diff b{display:block;font-size:15px;font-weight:600;color:var(--ink)}
+.diff b{display:block;font-size:15px;font-weight:700;color:var(--ink)}
 .rows{border-top:1px solid var(--line);padding-top:6px}
 .row{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:5px 0;font-size:15px}
 .row .k{color:var(--sub)}
@@ -81,7 +82,7 @@ header{display:flex;align-items:center;justify-content:space-between;height:54px
 .row .v{font-size:17px;text-align:right}
 .row.net{padding-top:10px;margin-top:4px;border-top:1px dashed var(--faint);font-size:17px}
 .row.net .k{color:var(--ink);font-weight:700}
-.row.net .v{font-size:23px;font-weight:600}
+.row.net .v{font-size:23px;font-weight:700}
 
 .cal{margin-top:12px;padding:12px 8px 8px;touch-action:pan-y}
 .wkh{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));text-align:center;font-size:13px;color:var(--sub);padding-bottom:6px}
@@ -120,7 +121,7 @@ header{display:flex;align-items:center;justify-content:space-between;height:54px
 .sg{flex:1;height:36px;border-radius:18px;font-size:14px;color:var(--sub)}
 .sg.on{background:var(--ink);color:#fff}
 .pager{display:flex;align-items:center;justify-content:center;gap:6px;height:44px;margin-top:6px}
-.pager span{font-size:18px;font-weight:600;min-width:120px;text-align:center}
+.pager span{font-size:18px;font-weight:700;min-width:120px;text-align:center}
 .rc-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
 .rc-head b{font-size:15px}
 .rc-head span{font-size:13px;color:var(--sub);text-align:right}
@@ -182,7 +183,7 @@ header{display:flex;align-items:center;justify-content:space-between;height:54px
 .sheet.on{transform:none}
 .grab{width:40px;height:5px;border-radius:3px;background:var(--faint);margin:0 auto 10px}
 .sheet-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin:2px 0 6px}
-.sheet-head h2{font-size:21px;font-weight:600;margin:0;letter-spacing:-0.01em}
+.sheet-head h2{font-size:21px;font-weight:700;margin:0;letter-spacing:-0.01em}
 .dsum{font-size:13px;color:var(--sub);margin-top:5px}
 .dsum b{font-size:15px;font-weight:500;color:var(--ink)}
 .sheet .card{padding:14px 16px;border-radius:20px}
@@ -232,13 +233,13 @@ header{display:flex;align-items:center;justify-content:space-between;height:54px
   box-shadow:0 20px 50px -20px rgba(0,0,0,.35);border-radius:22px;padding:20px;max-width:340px;width:100%}
 .ask p{margin:0 0 16px;font-size:16px;line-height:1.55;white-space:pre-line}
 .ym-head{display:flex;align-items:center;justify-content:space-between;margin:-8px -8px 0}
-.ym-head b{font-size:19px;font-weight:600}
+.ym-head b{font-size:19px;font-weight:700}
 .ym-sum{text-align:center;font-size:13px;color:var(--sub);margin:0 0 14px}
-.ym-sum b{color:var(--ink);font-weight:600}
+.ym-sum b{color:var(--ink);font-weight:700}
 .ym-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .rw-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .ym-m{height:58px;border-radius:14px;border:1px solid rgba(0,0,0,.12);background:rgba(255,255,255,.6);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
-.ym-m span{font-size:16px;font-weight:600}
+.ym-m span{font-size:16px;font-weight:700}
 .ym-m small{font-size:11px;font-weight:700;min-height:13px;line-height:13px}
 .ym-m:active{background:rgba(0,0,0,.06)}
 .ym-m.now{border-color:var(--ink)}
@@ -912,7 +913,7 @@ function renderCustomer(){
   $('sheet').innerHTML = '<div class="grab"></div>' +
     '<div class="sheet-head"><div><h2>' + esc(x.name) + '</h2><div class="dsum">방문 <b class="num">' + x.n + '번</b> · 모두 <b class="num">' + won(x.total) + '원</b></div></div>' + XBTN + '</div>' +
     '<div class="card" style="margin-top:12px"><div class="rows" style="border:0;padding:0">' +
-      row('마지막 시술', mdw(x.last) + ' <span style="font-family:\'Gowun Dodum\',sans-serif">' + esc(x.lastMemo || '') + '</span>') +
+      row('마지막 시술', mdw(x.last) + ' ' + esc(x.lastMemo || '')) +
       row('다음 리터치 <small>' + S.settings.rw + '주 뒤</small>', nextTxt) +
     '</div>' +
     (r.due ? (done ? '<div class="crow"><span>연락했어요 표시됨</span><button class="ok" id="unBtn">표시 지우기</button></div>'
