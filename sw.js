@@ -1,10 +1,17 @@
 // 매출 달력 — 인터넷이 없어도 열리게 화면 파일을 저장해 둔다.
 // 화면을 고치면 아래 이름의 숫자를 올린다.
-var CACHE = 'maechul-v7';
+var CACHE = 'maechul-v8';
 var FILES = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png'];
+// 글꼴은 못 받아도 앱은 저장되게 따로 (다음에 받을 때 저장)
+var FONTS = ['./fonts/gowun-dodum.woff2', './fonts/hahmlet.woff2'];
+function req(f) { return new Request(f, {cache: 'reload'}); }
 
 self.addEventListener('install', function (e) {
-  e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(FILES.map(function (f) { return new Request(f, {cache: 'reload'}); })); }).then(function () { return self.skipWaiting(); }));
+  e.waitUntil(caches.open(CACHE).then(function (c) {
+    return c.addAll(FILES.map(req)).then(function () {
+      return Promise.all(FONTS.map(function (f) { return c.add(req(f)).catch(function () {}); }));
+    });
+  }).then(function () { return self.skipWaiting(); }));
 });
 
 self.addEventListener('activate', function (e) {
@@ -23,5 +30,12 @@ self.addEventListener('fetch', function (e) {
     }).catch(function () { return caches.match('./index.html'); }));
     return;
   }
-  e.respondWith(caches.match(e.request).then(function (hit) { return hit || fetch(e.request); }));
+  e.respondWith(caches.match(e.request).then(function (hit) {
+    if (hit) return hit;
+    return fetch(e.request).then(function (r) {
+      // 설치 때 못 받은 글꼴은 받는 김에 저장
+      if (r.ok && e.request.url.indexOf('/fonts/') >= 0) { var copy = r.clone(); caches.open(CACHE).then(function (c) { c.put(e.request.url, copy); }); }
+      return r;
+    });
+  }));
 });
