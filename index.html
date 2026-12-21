@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 <title>매출 달력</title>
-<meta name="claude:search" content="달마다 달력에 시술과 금액을 적는 휴대폰 가계부. 하루·주·달 총매출과, 매출의 일정 비율인 내 몫과 3.3% 세금을 뗀 실제 받는 돈을 자동으로 계산한다. 흰 바탕의 깔끔한 달력 앱 모양이며 아이폰 홈 화면에 추가해 쓴다.">
+<meta name="claude:search" content="달마다 달력에 시술과 금액을 적는 휴대폰 가계부. 하루·주·달 총매출과, 매출의 일정 비율인 정산금과 3.3% 세금을 뗀 실수령액을 자동으로 계산한다. 흰 바탕의 깔끔한 달력 앱 모양이며 아이폰 홈 화면에 추가해 쓴다.">
 <style>
 :root{
   --bg:#FFFFFF; --card:#FFFFFF; --ink:#1A1A1A; --sub:#666666; --faint:#CCCCCC;
@@ -349,9 +349,9 @@ function render(){
     '<div class="label"><span>' + (vm + 1) + '월 총매출</span><span>시술 ' + count + '건</span></div>' +
     '<div class="bigrow"><div class="big num">' + won(c.total) + '<small>원</small></div>' + diffHtml + '</div>' +
     '<div class="rows">' +
-      '<div class="row"><span class="k">내 몫 ' + pctText(S.settings.rate) + '</span><span class="num">' + won(c.share) + '원</span></div>' +
-      '<div class="row"><span class="k">세금 ' + pctText(S.settings.tax) + ' 떼고</span><span class="num minus">− ' + won(c.tax) + '원</span></div>' +
-      '<div class="row net"><span class="k">실제 받는 돈</span><span class="num">' + won(c.net) + '원</span></div>' +
+      '<div class="row"><span class="k">정산금</span><span class="num">' + won(c.share) + '원</span></div>' +
+      '<div class="row"><span class="k">세금 ' + pctText(S.settings.tax) + '</span><span class="num minus">− ' + won(c.tax) + '원</span></div>' +
+      '<div class="row net"><span class="k">실수령액</span><span class="num">' + won(c.net) + '원</span></div>' +
     '</div>';
 
   // 달력
@@ -382,7 +382,7 @@ function render(){
     var r = (w.from.getMonth() + 1) + '.' + w.from.getDate() + ' ~ ' + (w.to.getMonth() + 1) + '.' + w.to.getDate();
     return '<div class="w' + (w.total ? '' : ' zero') + '"><div class="range num">' + r + '</div>' +
       '<div class="vals"><div class="gross num">' + won(w.total) + '원</div>' +
-      (w.total ? '<div class="netv num">받는 돈 ' + won(cw.net) + '원</div>' : '') + '</div></div>';
+      (w.total ? '<div class="netv num">실수령액 ' + won(cw.net) + '원</div>' : '') + '</div></div>';
   }).join('');
 
   renderNotice();
@@ -468,9 +468,9 @@ function renderDay(focusInput){
     '<button class="icon-btn" id="xBtn" aria-label="닫기"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>' +
     '<div class="card"><div class="rows" style="border:0;padding:0">' +
       '<div class="row"><span class="k">이날 총매출</span><span class="num" style="font-weight:700">' + won(c.total) + '원</span></div>' +
-      '<div class="row"><span class="k">내 몫 ' + pctText(S.settings.rate) + '</span><span class="num">' + won(c.share) + '원</span></div>' +
-      '<div class="row"><span class="k">세금 ' + pctText(S.settings.tax) + ' 떼고</span><span class="num minus">− ' + won(c.tax) + '원</span></div>' +
-      '<div class="row net"><span class="k">받는 돈</span><span class="num">' + won(c.net) + '원</span></div>' +
+      '<div class="row"><span class="k">정산금</span><span class="num">' + won(c.share) + '원</span></div>' +
+      '<div class="row"><span class="k">세금 ' + pctText(S.settings.tax) + '</span><span class="num minus">− ' + won(c.tax) + '원</span></div>' +
+      '<div class="row net"><span class="k">실수령액</span><span class="num">' + won(c.net) + '원</span></div>' +
     '</div></div>' +
     '<div class="sub-title">시술 기록 ' + list.length + '건' + (list.length ? ' · 눌러서 고치기' : '') + '</div>' +
     (list.length ? list.map(function(e){
@@ -547,10 +547,10 @@ function openSettings(){
   $('sheet').innerHTML = '<div class="grab"></div>' +
     '<div class="sheet-head"><h2>설정</h2><button class="icon-btn" id="xBtn" aria-label="닫기"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>' +
     '<div class="set-row">' +
-      '<label class="field"><span>내 몫 (매출의)</span><div class="pct"><input id="rateIn" class="num" type="text" inputmode="decimal" value="' + S.settings.rate + '"></div></label>' +
-      '<label class="field"><span>떼는 세금 (내 몫의)</span><div class="pct"><input id="taxIn" class="num" type="text" inputmode="decimal" value="' + S.settings.tax + '"></div></label>' +
+      '<label class="field"><span>정산 비율 (매출의)</span><div class="pct"><input id="rateIn" class="num" type="text" inputmode="decimal" value="' + S.settings.rate + '"></div></label>' +
+      '<label class="field"><span>세금 (정산금의)</span><div class="pct"><input id="taxIn" class="num" type="text" inputmode="decimal" value="' + S.settings.tax + '"></div></label>' +
     '</div>' +
-    '<p class="hint">예) 매출 100만 원 → 내 몫 ' + won(calc(1000000).share) + '원 → 세금 ' + won(calc(1000000).tax) + '원 → 받는 돈 ' + won(calc(1000000).net) + '원<br>세금은 10원 아래를 버리고 계산해요.</p>' +
+    '<p class="hint">예) 매출 100만 원 → 정산금 ' + won(calc(1000000).share) + '원 → 세금 ' + won(calc(1000000).tax) + '원 → 실수령액 ' + won(calc(1000000).net) + '원<br>세금은 10원 아래를 버리고 계산해요.</p>' +
     '<div class="sub-title">구글 시트 자동 저장</div>' +
     (connected()
       ? '<div class="card" style="font-size:14px;line-height:1.6">적을 때마다 구글 시트에도 저장돼요. 휴대폰을 바꾸면 새 휴대폰에서 연결 코드를 넣고 「시트에서 되살리기」를 누르세요.<div id="syncInfo" style="color:var(--sub);margin-top:6px"></div></div>' +
