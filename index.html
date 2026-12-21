@@ -125,7 +125,7 @@ header{display:flex;align-items:center;justify-content:space-between;height:54px
 .rc-head b{font-size:15px}
 .rc-head span{font-size:13px;color:var(--sub);text-align:right}
 .tag{font-size:12px !important;padding:4px 10px;border-radius:11px;border:1px solid rgba(0,0,0,.35);color:var(--ink) !important}
-.kakao{margin-top:12px;display:flex;align-items:center;justify-content:center;gap:8px}
+.kakao{margin:12px 0 4px;display:flex;align-items:center;justify-content:center;gap:8px}
 .center{text-align:center}
 .list{border-radius:20px;padding:2px 16px 2px}
 .li{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left;padding:11px 0;border-bottom:1px solid var(--line2);font-size:14px}
@@ -200,6 +200,7 @@ header{display:flex;align-items:center;justify-content:space-between;height:54px
 
 .field{display:block;margin-bottom:10px}
 .field > span{display:block;font-size:14px;color:var(--sub);margin:0 2px 6px}
+.field > span small{font-size:12.5px;opacity:.8;margin-left:4px}
 .field input{width:100%;height:48px;border:1px solid rgba(0,0,0,.16);border-radius:15px;background:rgba(255,255,255,.9);
   padding:0 14px;font-size:17px;color:var(--ink);outline:none;-webkit-appearance:none;appearance:none;font-family:inherit}
 .field input::placeholder,.search input::placeholder{color:#6E6E6E}
@@ -287,7 +288,6 @@ header{display:flex;align-items:center;justify-content:space-between;height:54px
   <div class="pager"><button class="icon-btn nar" id="stPrev" aria-label="이전 달"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><span class="num" id="stTitle"></span><button class="icon-btn nar" id="stNext" aria-label="다음 달"><svg class="i" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>
   <section class="card" id="receipt"></section>
   <button class="btn kakao" id="kakaoBtn"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4C7 4 3.5 7 3.5 10.6c0 2.3 1.5 4.3 3.8 5.5l-.8 3.4 3.6-2.4c.6.1 1.2.1 1.9.1 5 0 8.5-3 8.5-6.6S17 4 12 4z"/></svg>카카오톡으로 정산표 보내기</button>
-  <p class="hint center">누르면 공유 창 → 카카오톡 → 원장님 대화방을 고르세요</p>
   <div class="section-title"><span>날짜별 내역 · 누르면 고치기</span><span id="stCount"></span></div>
   <section class="card list" id="stList"></section>
 </div>
@@ -819,16 +819,16 @@ function renderDay(){
   var h = '<div class="grab"></div>' +
     '<div class="sheet-head"><div><h2 class="num">' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + DOW[d.getDay()] + '요일</h2>' +
       '<div class="dsum">이날 <b class="num">' + won(c.total) + '원</b> · 실수령액 <b class="num">' + won(c.net) + '원</b></div></div>' + XBTN + '</div>' +
-    '<div class="sub-title">시술 기록 ' + list.length + '건' + (list.length ? ' · 눌러서 고치기' : '') + '</div>' +
+    '<div class="sub-title">시술 기록 ' + list.length + '건</div>' +
     (list.length ? list.map(function(e){
       return '<button class="entry' + (e.id === editId ? ' editing' : '') + '" data-id="' + esc(e.id) + '">' +
         '<span class="m' + (e.memo ? '' : ' none') + '">' + (e.memo ? esc(e.memo) : '메모 없음') + (e.c ? '<small>' + esc(e.c) + '</small>' : '') + '</span>' +
         '<span class="v num">' + won(e.amt) + '원</span></button>';
     }).join('') : '<div class="empty">아직 적은 매출이 없어요.</div>') +
     '<div class="sub-title strong">' + (editing ? '기록 고치기' : '새로 적기') + '</div>' +
-    '<label class="field"><span>손님 이름 · 안 적어도 돼요 (리터치 알림에 써요)</span><input id="custIn" type="text" placeholder="예: 김지수" autocomplete="off" value="' + (editing ? esc(editing.c || '') : '') + '"></label>' +
+    '<label class="field"><span>손님 이름 <small>리터치 알림용 (선택)</small></span><input id="custIn" type="text" autocomplete="off" value="' + (editing ? esc(editing.c || '') : '') + '"></label>' +
     '<div class="chips cust-chips" id="custChips"></div>' +
-    '<div class="field"><span>어떤 시술</span>' + (!editing ? '<div class="chips" id="memoChips"></div>' : '') + '<input id="memoIn" type="text" aria-label="어떤 시술" placeholder="예: 붙임머리 신규 100가닥" autocomplete="off" value="' + (editing ? esc(editing.memo || '') : '') + '"></div>' +
+    '<div class="field"><span>시술명</span>' + (!editing ? '<div class="chips" id="memoChips"></div>' : '') + '<input id="memoIn" type="text" aria-label="시술명" placeholder="붙임머리" autocomplete="off" value="' + (editing ? esc(editing.memo || '') : '') + '"></div>' +
     '<label class="field"><span>금액</span><div class="amount"><input id="amtIn" class="num" type="text" inputmode="numeric" placeholder="0" autocomplete="off" value="' + (editing ? won(editing.amt) : '') + '"></div></label>' +
     (!editing && amts.length ? '<div class="chips amt-chips">' + amts.map(function(a){ return '<button class="chip num" data-amt="' + a.amt + '">' + short(a.amt) + '</button>'; }).join('') + '</div>' : '') +
     (editing
