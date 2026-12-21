@@ -1,6 +1,6 @@
 // 매출 달력 — 인터넷이 없어도 열리게 화면 파일을 저장해 둔다.
 // 화면을 고치면 아래 이름의 숫자를 올린다.
-var CACHE = 'maechul-v8';
+var CACHE = 'maechul-v9';
 var FILES = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png'];
 // 글꼴은 못 받아도 앱은 저장되게 따로 (다음에 받을 때 저장)
 var FONTS = ['./fonts/gowun-dodum.woff2', './fonts/hahmlet.woff2'];
