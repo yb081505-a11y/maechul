@@ -271,6 +271,8 @@ header{display:flex;align-items:center;justify-content:space-between;height:54px
 .bk-steps li{counter-increment:n;display:flex;gap:4px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line2);font-size:15px}
 .bk-steps li::before{content:counter(n);width:22px;font-weight:700}
 .ask{overflow-y:auto}
+#ask{z-index:55}
+.code{font-size:21px;font-weight:700;letter-spacing:.5px;text-align:center;white-space:nowrap;padding:16px 0;margin:0 0 14px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);-webkit-user-select:all;user-select:all}
 .arow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line2)}
 .ym-head{display:flex;align-items:center;justify-content:space-between;margin:-8px -8px 0}
 .ym-head b{font-size:19px;font-weight:700}
@@ -391,6 +393,7 @@ header{display:flex;align-items:center;justify-content:space-between;height:54px
   <label class="field" style="margin-bottom:16px"><span>세금</span><div class="pct"><input id="suX" class="num" type="text" inputmode="decimal" autocomplete="off"></div></label>
   <button class="btn" id="suGo"></button>
   <button class="btn ghost" id="suLater" style="margin-top:8px">비율만 저장하기</button>
+  <button class="btn ghost" id="suRe" style="margin-top:8px">쓰던 기록 되살리기</button>
 </div></div>
 <div class="ask" id="ms" role="dialog" aria-modal="true" aria-label="리터치 문자"><div class="box">
   <div class="bk-head"><b id="msT"></b><button class="icon-btn" id="msX" aria-label="닫기"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
@@ -405,7 +408,21 @@ header{display:flex;align-items:center;justify-content:space-between;height:54px
   <p class="bk-s">* 휴대폰을 바꾸거나 잃어버렸을 때 백업한 자료가 없으면 <b>복구할 수 없어요.</b></p>
   <ol class="bk-steps"><li><span>아래 단추를 눌러요</span></li><li><span><b>카카오톡</b>을 골라요</span></li><li><span><b>나와의 채팅</b>을 골라 보내요</span></li></ol>
   <button class="btn kakao" id="bkGo" style="margin:0 0 8px"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4C7 4 3.5 7 3.5 10.6c0 2.3 1.5 4.3 3.8 5.5l-.8 3.4 3.6-2.4c.6.1 1.2.1 1.9.1 5 0 8.5-3 8.5-6.6S17 4 12 4z"/></svg>카톡 내게 보내기</button>
+  <button class="btn ghost" id="bkCl" style="margin:0 0 8px">앞으로 자동 저장하기</button>
   <div class="bk-foot"><button id="bk7">7일간 보지 않기</button><button id="bkNo">닫기</button></div>
+</div></div>
+<div class="ask" id="cv" role="dialog" aria-modal="true" aria-label="복구 코드"><div class="box">
+  <div class="bk-head"><b>내 복구 코드</b><button class="icon-btn" id="cvX" aria-label="닫기"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <p class="bk-s">휴대폰을 잃어버려도 이 코드만 있으면 기록을 되살려요. <b>코드를 잃어버리면 아무도 찾아 드릴 수 없어요.</b></p>
+  <div class="code num" id="cvC"></div>
+  <button class="btn kakao" id="cvGo" style="margin:0 0 8px">코드 카톡 내게 보내기</button>
+  <button class="btn ghost" id="cvCopy">코드 복사</button>
+  <p class="bk-s" style="margin:12px 0 0">코드를 아는 사람은 기록을 볼 수 있어요. 남에게 보내지 마세요.</p>
+</div></div>
+<div class="ask" id="cr" role="dialog" aria-modal="true" aria-label="코드로 되살리기"><div class="box">
+  <div class="bk-head"><b>코드로 되살리기</b><button class="icon-btn" id="crX" aria-label="닫기"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <label class="field"><span>복구 코드</span><input id="crIn" class="num" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD-EFGH-JKLM-NPQR"></label>
+  <button class="btn" id="crGo">되살리기</button>
 </div></div>
 <div class="toast" id="toast"></div>
 <input type="file" id="fileIn" accept="application/json,.json" hidden>
@@ -428,7 +445,7 @@ function load(){
   }catch(e){}
   return JSON.parse(JSON.stringify(DEF));
 }
-function save(){ if (DEMO) return; try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+function save(){ if (DEMO) return; try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} cloudTouch(); }
 
 // 주소 끝이 #demo 면 예시 자료로 보여 주기(저장 안 함)
 var DEMO = location.hash === '#demo';
@@ -483,6 +500,179 @@ function ask(msg, yes, fn){
   var close = function(){ $('ask').classList.remove('on'); };
   $('askYes').onclick = function(){ close(); fn(); };
   $('askNo').onclick = close;
+}
+
+// ── 온라인 자동 저장(복구 코드) ──
+// 기록을 휴대폰 안에서 복구 코드로 잠근 뒤 올린다. 저장소에는 잠긴 글자만 있고, 코드는 이 휴대폰에만 있다.
+// 찾는 번호(문서 이름)와 여는 열쇠를 둘 다 코드에서 만든다. 저장소 규칙: 번호를 정확히 알아야만 읽고, 목록은 못 본다.
+var CKEY = 'maechul-v1-cloud';
+var CURL = 'https://firestore.googleapis.com/v1/projects/maechul-ada56/databases/(default)/documents/maechul/';
+var CAB = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
+var canCloud = !!(window.crypto && crypto.subtle && window.TextEncoder && window.fetch);
+// C = {code, dev(이 휴대폰 표시), ut(온라인 글의 판), n(올린 건수), at(마지막 저장), dirty(아직 안 올린 때), err, sent(코드를 보관했는지)}
+var C = loadC(), cBusy = false, cTimer = 0, cKeys = null;
+function loadC(){
+  if (!DEMO) try{ var c = JSON.parse(localStorage.getItem(CKEY)); if (c && c.code) return c; }catch(e){}
+  return {};
+}
+function saveC(){ if (DEMO) return; try{ if (C.code) localStorage.setItem(CKEY, JSON.stringify(C)); else localStorage.removeItem(CKEY); }catch(e){} }
+function cloudOn(){ return !!C.code; }
+function cloudStop(){ return cloudOn() && (C.err === 'other' || C.err === 'few' || C.err === 'big'); }
+function cloudLate(){ return cloudOn() && !!C.dirty && Date.now() - C.dirty > 3 * 86400000; }
+function cloudOk(){ return cloudOn() && !!C.at && !!C.sent && !cloudStop() && !cloudLate(); }
+function cloudTouch(){
+  if (DEMO || !C || !C.code) return;
+  C.seq = (C.seq || 0) + 1; if (!C.dirty) C.dirty = Date.now(); saveC();
+  clearTimeout(cTimer); cTimer = setTimeout(cloudPush, 2500);
+}
+function newCode(){
+  var a = crypto.getRandomValues(new Uint8Array(16)), t = '';
+  for (var i = 0; i < 16; i++) t += (i && i % 4 === 0 ? '-' : '') + CAB[a[i] % 32];
+  return t;
+}
+function readCode(v){ // 카톡 글을 통째로 붙여도 코드만 찾는다
+  v = String(v || '').toUpperCase();
+  var m = v.match(/(?:^|[^0-9A-Z])((?:[2-9A-HJ-NP-Z]{4}-){3}[2-9A-HJ-NP-Z]{4})(?![0-9A-Z])/);
+  if (m) return m[1];
+  v = v.replace(/[^0-9A-Z]/g, '');
+  return /^[2-9A-HJ-NP-Z]{16}$/.test(v) ? v.match(/.{4}/g).join('-') : null;
+}
+function keysOf(code){
+  if (cKeys && cKeys.code === code) return Promise.resolve(cKeys);
+  var enc = new TextEncoder();
+  return crypto.subtle.importKey('raw', enc.encode(code.replace(/-/g, '')), 'PBKDF2', false, ['deriveBits']).then(function(k){
+    return crypto.subtle.deriveBits({name: 'PBKDF2', hash: 'SHA-512', salt: enc.encode('maechul-recovery-v1'), iterations: 100000}, k, 512);
+  }).then(function(bits){
+    var u = new Uint8Array(bits), id = Array.prototype.map.call(u.slice(0, 32), function(x){ return ('0' + x.toString(16)).slice(-2); }).join('');
+    return crypto.subtle.importKey('raw', u.slice(32), 'AES-GCM', false, ['encrypt', 'decrypt']).then(function(key){ return (cKeys = {code: code, id: id, key: key}); });
+  });
+}
+function squeeze(u, on){ // 줄이기(못 하는 휴대폰은 그대로)
+  var K = on ? window.CompressionStream : window.DecompressionStream;
+  if (!K) return on ? Promise.resolve(null) : Promise.reject(new Error('old'));
+  return new Response(new Blob([u]).stream().pipeThrough(new K('gzip'))).arrayBuffer().then(function(b){ return new Uint8Array(b); });
+}
+function b64(u){ var t = ''; for (var i = 0; i < u.length; i += 8192) t += String.fromCharCode.apply(null, u.subarray(i, i + 8192)); return btoa(t); }
+function unb64(t){ var b = atob(t), u = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }
+function lock(obj, k){
+  var raw = new TextEncoder().encode(JSON.stringify(obj)), iv = crypto.getRandomValues(new Uint8Array(12));
+  return squeeze(raw, true).catch(function(){ return null; }).then(function(z){
+    var body = z || raw, p = new Uint8Array(body.length + 1); p[0] = z ? 1 : 0; p.set(body, 1);
+    return crypto.subtle.encrypt({name: 'AES-GCM', iv: iv}, k.key, p);
+  }).then(function(c){ c = new Uint8Array(c); var o = new Uint8Array(c.length + 12); o.set(iv); o.set(c, 12); return b64(o); });
+}
+function unlock(t, k){
+  var u = unb64(t);
+  return crypto.subtle.decrypt({name: 'AES-GCM', iv: u.slice(0, 12)}, k.key, u.slice(12)).then(function(p){
+    p = new Uint8Array(p); return p[0] ? squeeze(p.slice(1), false) : p.slice(1);
+  }).then(function(b){ return JSON.parse(new TextDecoder().decode(b)); });
+}
+function cErr(name){ var e = new Error(name); e.k = name; return e; }
+function cGet(k){ // → {ut, x} · 없으면 null
+  return fetch(CURL + k.id, {cache: 'no-store'}).then(function(r){
+    if (r.status === 404) return null;
+    if (!r.ok) throw cErr('net');
+    return r.json().then(function(j){
+      var d = j.fields && j.fields.d && j.fields.d.stringValue;
+      if (!d) return {ut: j.updateTime, x: null};
+      return unlock(d, k).then(function(x){ return {ut: j.updateTime, x: x}; });
+    });
+  });
+}
+function cPut(k, d, ut){
+  return fetch(CURL + k.id + '?' + (ut ? 'currentDocument.updateTime=' + encodeURIComponent(ut) : 'currentDocument.exists=false'), {
+    method: 'PATCH', headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({fields: {d: {stringValue: d}, t: {integerValue: String(Date.now())}, v: {integerValue: '1'}}})
+  }).then(function(r){
+    if (r.ok) return r.json().then(function(j){ return j.updateTime; });
+    if (r.status === 400 || r.status === 404 || r.status === 409 || r.status === 412) throw cErr('conflict');
+    throw cErr('net');
+  });
+}
+function cloudBody(){ return {app: 'maechul-calendar', v: 1, dev: C.dev, savedAt: Date.now(), data: {entries: S.entries, settings: S.settings, rt: S.rt, ph: S.ph, paid: S.paid, before: B}}; }
+// force: 멈췄을 때 「이 휴대폰 기록으로」를 고른 경우
+function cloudPush(force){
+  force = force === true;
+  if (DEMO || !cloudOn() || cBusy || (!C.dirty && !force) || (cloudStop() && !force)) return Promise.resolve();
+  var n = S.entries.length, seq = C.seq, code = C.code;
+  // 기록이 갑자기 확 줄었으면 온라인 것을 덮지 않고 물어본다
+  if (!force && C.n && (n === 0 || (C.n >= 6 && n < C.n / 2))){ C.err = 'few'; saveC(); cloudDraw(); return Promise.resolve(); }
+  cBusy = true;
+  var k, d;
+  return keysOf(code).then(function(x){ k = x; return lock(cloudBody(), k); }).then(function(x){
+    d = x; if (d.length >= 900000) throw cErr('big');
+    return cPut(k, d, C.ut);
+  }).catch(function(e){
+    if (e.k !== 'conflict') throw e;
+    // 온라인 글의 판이 다름 → 내가 올렸는데 답만 못 받은 것이면 이어서, 다른 휴대폰이 올린 것이면 멈춤
+    return cGet(k).then(function(g){
+      if (g && g.x && g.x.dev !== C.dev && !force) throw cErr('other');
+      return cPut(k, d, g ? g.ut : '');
+    });
+  }).then(function(ut){
+    if (C.code !== code) return;
+    C.ut = ut; C.n = n; C.at = Date.now(); C.err = ''; if (C.seq === seq) C.dirty = 0;
+  }).catch(function(e){ if (C.code === code) C.err = e.k === 'other' || e.k === 'big' ? e.k : 'net'; }).then(function(){
+    cBusy = false; saveC(); cloudDraw();
+    if (C.dirty && !C.err){ clearTimeout(cTimer); cTimer = setTimeout(cloudPush, 2500); }
+  });
+}
+function cloudText(){
+  if (DEMO) return '저장됨 · 예시';
+  if (C.err === 'other') return '<b>다른 휴대폰에서 이 코드로 저장했어요.</b> 어느 기록을 쓸지 골라 주세요.';
+  if (C.err === 'few') return '<b>기록이 갑자기 많이 줄어서 멈췄어요.</b> 온라인에는 ' + C.n + '건, 이 휴대폰에는 ' + S.entries.length + '건 있어요.';
+  if (C.err === 'big') return '<b>기록이 너무 커서 온라인에 못 올려요.</b> 백업 파일로 보관해 주세요.';
+  return (C.dirty ? (C.err === 'net' ? '아직 못 올렸어요 · 인터넷이 되면 저절로 올려요' : '올리는 중') : '저장됨') + (C.at ? ' · 마지막 ' + fmtTime(C.at) : '');
+}
+function cloudDraw(){
+  renderNotice();
+  var el = $('clInfo'); if (el) el.innerHTML = cloudText();
+  if ($('clPick')) $('clPick').hidden = !(C.err === 'other' || C.err === 'few');
+}
+function cloudStart(btn){
+  if (cloudOn()){ openCode(); return; }
+  if (DEMO){ C = {code: 'ABCD-EFGH-JKLM-NPQR', at: Date.now(), sent: 1}; if (sheetMode === 'set') openSettings(); openCode(); return; }
+  var old = btn.textContent; btn.disabled = true; btn.textContent = '만드는 중…';
+  C = {code: newCode(), dev: newCode(), ut: '', n: 0, at: 0, dirty: Date.now(), seq: 1, err: '', sent: 0};
+  cloudPush().then(function(){
+    btn.disabled = false; btn.textContent = old;
+    if (!C.at){ C = {}; saveC(); renderNotice(); toast('못 만들었어요. 인터넷을 확인해 주세요'); return; }
+    if (sheetMode === 'set') openSettings();
+    openCode(); render();
+  });
+}
+function openCode(){ $('cvC').textContent = C.code; $('cv').classList.add('on'); }
+function closeAsk(id){ $(id).classList.remove('on'); if (pendingReload && !busy()) location.reload(); }
+function codeText(){ return '[매출 달력 복구 코드]\n' + C.code + '\n\n휴대폰을 바꾸면 앱에서 「쓰던 기록 되살리기」나 설정의 「코드로 되살리기」를 누르고 이 코드를 넣으세요.\n이 코드를 아는 사람은 기록을 볼 수 있어요.\n' + location.origin + location.pathname; }
+function codeKept(){ C.sent = 1; saveC(); render(); }
+function openRestore(){ $('crIn').value = ''; $('cr').classList.add('on'); }
+function cloudRestore(code, btn){
+  if (DEMO){ toast('예시 화면이라 되살리지 않아요'); return; }
+  var old = btn.textContent; btn.disabled = true; btn.textContent = '찾는 중…';
+  var end = function(){ btn.disabled = false; btn.textContent = old; };
+  keysOf(code).then(cGet).then(function(g){
+    end();
+    if (!g || !g.x){ toast('이 코드로 저장된 기록이 없어요'); return; }
+    var data = g.x.data;
+    if (!data || !Array.isArray(data.entries) || !data.entries.every(validEntry)){ toast('기록을 읽지 못했어요'); return; }
+    restoreData(data, '온라인에 저장된', false, function(){
+      C = {code: code, dev: newCode(), ut: g.ut, n: data.entries.length, at: g.x.savedAt, dirty: 0, seq: 1, err: '', sent: 1};
+      saveC(); $('cr').classList.remove('on'); $('su').classList.remove('on'); closeSheet(); cloudTouch(); render(); askSetup();
+    });
+  }).catch(function(e){ end(); toast(e && e.message === 'old' ? '휴대폰을 업데이트한 뒤 다시 해 주세요' : '못 불러왔어요. 인터넷을 확인해 주세요'); });
+}
+function cloudOff(btn){
+  ask('온라인 자동 저장을 끌까요?\n온라인에 있는 기록은 지워지고, 이 코드는 더 못 써요.\n휴대폰 기록은 그대로 있어요.', '끄기', function(){
+    if (DEMO){ C = {}; openSettings(); return; }
+    if (cBusy){ toast('올리는 중이에요. 잠시 뒤 다시 눌러 주세요'); return; }
+    var off = function(){ C = {}; saveC(); openSettings(); render(); toast('자동 저장을 껐어요'); };
+    // 다른 휴대폰이 쓰는 코드면 온라인 기록은 지우지 않고 여기서만 끈다
+    if (C.err === 'other'){ off(); return; }
+    btn.disabled = true; cBusy = true; clearTimeout(cTimer);
+    keysOf(C.code).then(function(k){
+      return cGet(k).then(function(g){ if (g && g.x && g.x.dev === C.dev) return cPut(k, '', g.ut); });
+    }).then(function(){ cBusy = false; off(); }).catch(function(){ cBusy = false; btn.disabled = false; toast('못 껐어요. 인터넷을 확인해 주세요'); });
+  });
 }
 
 // ── 구글 시트 자동 저장 ──
@@ -994,6 +1184,16 @@ function renderNotice(){
     } else splitNotice(n);
     return;
   }
+  if (cloudStop() || cloudLate()){
+    n.innerHTML = '<div class="notice"><b>' + (cloudStop() ? '온라인 자동 저장이 멈췄어요.' : '온라인에 아직 못 올린 기록이 있어요.') + '</b><br>적은 기록은 휴대폰에 그대로 있어요.<div class="act"><button class="strong" id="nc1">확인하기</button></div></div>';
+    $('nc1').onclick = function(){ openSettings(); $('clTitle').scrollIntoView(); };
+    return;
+  }
+  if (cloudOn() && !C.sent){
+    n.innerHTML = '<div class="notice"><b>복구 코드를 아직 보관하지 않았어요.</b><br>코드가 없으면 휴대폰을 잃어버렸을 때 되살릴 수 없어요.<div class="act"><button class="strong" id="nc2">코드 보기</button></div></div>';
+    $('nc2').onclick = openCode;
+    return;
+  }
   if (backupDue()){
     n.innerHTML = '<div class="notice"><b>이번 달 백업을 아직 안 했어요.</b><br>휴대폰을 잃어버리거나 앱을 지우면 기록이 사라져요.' +
       '<div class="act"><button class="strong" id="nb1">카톡 내게 보내기</button></div></div>';
@@ -1025,7 +1225,7 @@ function askSetup(){
 function drawSu(){
   var n = suGen ? todoList().length : 0;
   $('suOn').classList.toggle('on', suGen); $('suOff').classList.toggle('on', !suGen);
-  $('suGB').hidden = !suGen; $('suLater').hidden = !n;
+  $('suGB').hidden = !suGen; $('suLater').hidden = !n; $('suRe').hidden = !canCloud || S.entries.length > 0;
   $('suGo').textContent = n ? '저장하고 기록 ' + n + '건 나누기' : S.entries.length ? '저장하기' : '시작하기';
 }
 function saveSu(split){
@@ -1051,14 +1251,25 @@ $('suLater').onclick = function(){ saveSu(false); };
 // 달이 바뀌고 아직 안 보냈으면 알림(그 전 달에 적은 기록이 있을 때만). 창은 하루 한 번.
 function monthStart(){ var d = new Date(); return new Date(d.getFullYear(), d.getMonth(), 1).getTime(); }
 function backupDue(){
-  if (DEMO || connected() || (isIOS() && !isStandalone())) return false;
+  if (DEMO || connected() || cloudOk() || (isIOS() && !isStandalone())) return false;
   var ms = monthStart();
   return (S.lastBackup || 0) < ms && S.entries.some(function(e){ return (e.t || 0) < ms; });
 }
-function openBk(){ $('bk').classList.add('on'); }
+function openBk(){ $('bkCl').hidden = !canCloud || cloudOn(); $('bk').classList.add('on'); }
 function closeBk(){ $('bk').classList.remove('on'); if (pendingReload && !sheetMode) location.reload(); }
 $('bkGo').onclick = function(){ exportData(closeBk); };
 $('bkNo').onclick = $('bkX').onclick = closeBk;
+$('bkCl').onclick = function(){ $('bk').classList.remove('on'); openSettings(); $('clTitle').scrollIntoView(); };
+$('cvX').onclick = function(){ closeAsk('cv'); };
+$('cvCopy').onclick = function(){ copyText(codeText(), '복사했어요. 카톡 나와의 채팅에 붙여 넣으세요'); if (!DEMO) codeKept(); };
+$('cvGo').onclick = function(){
+  if (DEMO){ toast('예시 화면이라 실제로 보내지는 않아요'); return; }
+  if (navigator.share) navigator.share({text: codeText()}).then(function(){ codeKept(); closeAsk('cv'); toast('코드를 보냈어요'); }).catch(function(e){ if (e && e.name !== 'AbortError') $('cvCopy').onclick(); });
+  else $('cvCopy').onclick();
+};
+$('crX').onclick = function(){ closeAsk('cr'); };
+$('crGo').onclick = function(){ var c = readCode($('crIn').value); if (!c){ toast('코드 16자를 다시 확인해 주세요'); return; } cloudRestore(c, this); };
+$('suRe').onclick = openRestore;
 $('bk7').onclick = function(){ S.bkDay = addDays(todayKey, 6); save(); closeBk(); };
 function askBackup(){
   if (!backupDue() || busy() || (S.bkDay && todayKey <= S.bkDay)) return; // 이 날까지는 안 띄움
@@ -1080,7 +1291,7 @@ var sheetMode = null, selKey = null, editId = null, custName = null;
 function openSheet(){ $('backdrop').classList.add('on'); $('sheet').classList.add('on'); }
 function closeSheet(){ $('backdrop').classList.remove('on'); $('sheet').classList.remove('on'); sheetMode = null; editId = null; custName = null; if (pendingReload) location.reload(); }
 var pendingReload = false;
-function busy(){ return !!sheetMode || $('ask').classList.contains('on') || $('ym').classList.contains('on') || $('rw').classList.contains('on') || $('bk').classList.contains('on') || $('su').classList.contains('on') || $('ms').classList.contains('on'); }
+function busy(){ return !!sheetMode || $('ask').classList.contains('on') || $('ym').classList.contains('on') || $('rw').classList.contains('on') || $('bk').classList.contains('on') || $('su').classList.contains('on') || $('ms').classList.contains('on') || $('cv').classList.contains('on') || $('cr').classList.contains('on'); }
 $('backdrop').onclick = closeSheet;
 
 // 자주 쓴 시술 이름 (많이 쓴 순, 같으면 최근 순) — 글자를 치면 그 글자가 든 것만
@@ -1424,8 +1635,14 @@ function openSettings(){
         '<div class="btns" style="margin-top:10px"><button class="btn ghost" id="pushBtn">지금 보내기</button><button class="btn ghost" id="restBtn">시트에서 되살리기</button></div>' +
         '<button class="btn danger" id="unlinkBtn">연결 끊기</button>'
       : '') +
+    (canCloud ? '<div class="sub-title" id="clTitle">온라인 자동 저장</div>' + (cloudOn()
+      ? '<div class="card" style="font-size:14px;line-height:1.6"><span id="clInfo">' + cloudText() + '</span></div>' +
+        '<div class="btns" id="clPick" style="margin-top:10px"' + (C.err === 'other' || C.err === 'few' ? '' : ' hidden') + '><button class="btn" id="clMine">이 휴대폰 기록</button><button class="btn ghost" id="clNet">온라인 기록</button></div>' +
+        '<div class="btns" style="margin-top:10px"><button class="btn ghost" id="clCode">복구 코드 보기</button><button class="btn ghost" id="clOff">끄기</button></div>'
+      : '<div class="card" style="font-size:14px;line-height:1.6">적을 때마다 암호로 잠가 온라인에도 저장해요. 휴대폰을 잃어버려도 복구 코드로 되살릴 수 있어요.</div>' +
+        '<div class="btns" style="margin-top:10px"><button class="btn" id="clNew">복구 코드 만들기</button><button class="btn ghost" id="clRe">코드로 되살리기</button></div>') : '') +
     '<div class="sub-title">자료 백업</div>' +
-    '<div class="card" style="font-size:14px;line-height:1.6">' + (connected() ? '구글 시트에도 저장되고 있어요. 백업 파일은 한 벌 더 갖고 싶을 때만 저장하세요.' : '자료는 <b>이 휴대폰 안에만</b> 저장돼요. 휴대폰을 바꾸거나 앱을 지우면 사라지니, 한 달에 한 번 백업 파일을 「파일」 앱이나 카톡 나와의 채팅에 저장해 두세요.') + '<div style="color:var(--sub);margin-top:6px">마지막 백업: ' + lb + ' · 기록 ' + S.entries.length + '건</div></div>' +
+    '<div class="card" style="font-size:14px;line-height:1.6">' + (cloudOn() ? '온라인에도 저장되고 있어요. 백업 파일은 한 벌 더 갖고 싶을 때만 보내세요.' : connected() ? '구글 시트에도 저장되고 있어요. 백업 파일은 한 벌 더 갖고 싶을 때만 저장하세요.' : '자료는 <b>이 휴대폰 안에만</b> 저장돼요. 휴대폰을 바꾸거나 앱을 지우면 사라지니, 한 달에 한 번 백업 파일을 「파일」 앱이나 카톡 나와의 채팅에 저장해 두세요.') + '<div style="color:var(--sub);margin-top:6px">마지막 백업: ' + lb + ' · 기록 ' + S.entries.length + '건</div></div>' +
     '<div class="btns" style="margin-top:10px"><button class="btn" id="expBtn">카톡 내게 보내기</button><button class="btn ghost" id="impBtn">백업 불러오기</button></div>' +
     (autoList().length ? '<div class="sub-title">휴대폰에 저절로 저장된 기록</div><div class="card" style="padding:4px 16px;font-size:14px">' + autoList().map(function(x, i){
       return '<div class="arow"' + (i ? '' : ' style="border-top:0"') + '><span class="num">' + fmtTime(x.at) + ' · ' + x.data.entries.length + '건</span><button class="ok" data-auto="' + i + '">되살리기</button></div>'; }).join('') + '</div>' : '') +
@@ -1462,6 +1679,14 @@ function openSettings(){
   Array.prototype.forEach.call($('sheet').querySelectorAll('[data-auto]'), function(b){
     b.onclick = function(){ var x = autoList()[+b.getAttribute('data-auto')]; if (x) restoreData(x.data, fmtTime(x.at) + '에 저장된', false); };
   });
+  if ($('clNew')) $('clNew').onclick = function(){ cloudStart(this); };
+  if ($('clRe')) $('clRe').onclick = openRestore;
+  if ($('clCode')) $('clCode').onclick = openCode;
+  if ($('clOff')) $('clOff').onclick = function(){ cloudOff(this); };
+  if ($('clMine')) $('clMine').onclick = function(){
+    ask('이 휴대폰 기록 ' + S.entries.length + '건을 온라인에 저장할까요?\n온라인에 있던 기록은 이 기록으로 바뀌어요.', '저장하기', function(){ cloudPush(true).then(function(){ toast(C.err ? '못 올렸어요. 인터넷을 확인해 주세요' : '저장했어요'); }); });
+  };
+  if ($('clNet')) $('clNet').onclick = function(){ cloudRestore(C.code, this); };
   updateSyncInfo();
   var cb = $('connBtn');
   if (cb) cb.onclick = function(){
@@ -1525,8 +1750,8 @@ function exportData(after){
     done();
   }
 }
-function restoreData(data, from, file){
-  ask(from + ' 기록 ' + data.entries.length + '건으로 바꿀까요?\n지금 휴대폰에 있는 기록 ' + S.entries.length + '건은 그 기록으로 바뀌어요.', '바꾸기', function(){
+function restoreData(data, from, file, after){
+  var go = function(){
     var next = data.entries.map(normEntry), keep = {};
     next.forEach(function(e){ keep[e.id] = 1; });
     S.entries.forEach(function(e){ if (!keep[e.id]) queue({op: 'del', id: e.id}); });
@@ -1542,8 +1767,9 @@ function restoreData(data, from, file){
     if (data.paid && typeof data.paid === 'object') S.paid = data.paid;
     if (data.before && data.before.by && typeof data.before.by === 'object'){ B = data.before; saveB(); }
     if (file) S.lastBackup = Date.now();
-    save(); render(); openSettings(); syncNow(); toast('불러왔어요');
-  });
+    save(); render(); if (after) after(); else openSettings(); syncNow(); toast('불러왔어요');
+  };
+  if (after && !S.entries.length) go(); else ask(from + ' 기록 ' + data.entries.length + '건으로 바꿀까요?\n지금 휴대폰에 있는 기록 ' + S.entries.length + '건은 그 기록으로 바뀌어요.', '바꾸기', go);
 }
 $('fileIn').addEventListener('change', function(){
   var f = this.files && this.files[0]; if (!f) return;
@@ -1630,8 +1856,8 @@ document.addEventListener('touchend', function(e){
   }
   tapAt = still ? now : 0;
 }, {passive: false});
-document.addEventListener('visibilitychange', function(){ if (!document.hidden){ render(); autoKeep(); askSetup(); askBackup(); syncNow(); } });
-window.addEventListener('online', syncNow);
+document.addEventListener('visibilitychange', function(){ if (!document.hidden){ render(); autoKeep(); askSetup(); askBackup(); syncNow(); cloudPush(); } });
+window.addEventListener('online', function(){ syncNow(); cloudPush(); });
 
 if (DEMO && location.hash !== '#demo') S.paid[ymKey()] = netOf(sum(monthEntries(vy, vm)) * S.settings.rate / 100, S.settings.tax);
 render();
@@ -1639,6 +1865,7 @@ autoKeep();
 askSetup();
 askBackup();
 syncNow();
+cloudPush();
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function(){});
 if ('serviceWorker' in navigator && location.protocol !== 'file:'){
   var hadCtrl = !!navigator.serviceWorker.controller;
