@@ -1293,6 +1293,42 @@ function closeSheet(){ $('backdrop').classList.remove('on'); $('sheet').classLis
 var pendingReload = false;
 function busy(){ return !!sheetMode || $('ask').classList.contains('on') || $('ym').classList.contains('on') || $('rw').classList.contains('on') || $('bk').classList.contains('on') || $('su').classList.contains('on') || $('ms').classList.contains('on') || $('cv').classList.contains('on') || $('cr').classList.contains('on'); }
 $('backdrop').onclick = closeSheet;
+// 아래로 밀어서 닫기 — 위쪽 선·제목은 언제나, 나머지는 맨 위까지 올라와 있을 때(적다 만 게 있으면 위쪽에서만)
+(function(){
+  var el = $('sheet'), d = null;
+  function typed(){ return Array.prototype.some.call(el.querySelectorAll('input, textarea'), function(i){ return i.type !== 'search' && i.value !== i.defaultValue; }); }
+  function back(){ el.style.transform = ''; el.style.transition = ''; $('backdrop').style.opacity = ''; $('backdrop').style.transition = ''; }
+  el.addEventListener('touchstart', function(e){
+    if (d && d.on) back();
+    d = null;
+    if (e.touches.length !== 1 || el.scrollTop > 0) return;
+    var t = e.touches[0], head = t.clientY - el.getBoundingClientRect().top < 36 || !!e.target.closest('.grab, .sheet-head');
+    if (!head && (e.target.closest('input, textarea') || typed())) return;
+    d = {x: t.clientX, y: t.clientY, on: false, dy: 0, ly: t.clientY, lt: e.timeStamp, t0: e.timeStamp, v: 0};
+  }, {passive: true});
+  el.addEventListener('touchmove', function(e){
+    if (!d) return;
+    if (e.touches.length !== 1){ if (d.on) back(); d = null; return; }
+    var t = e.touches[0], dx = t.clientX - d.x, dy = t.clientY - d.y;
+    if (!d.on){
+      if (Math.abs(dx) < 4 && Math.abs(dy) < 4) return;
+      if (dy <= 0 || Math.abs(dx) > dy || !e.cancelable){ d = null; return; }
+      d.on = true; el.style.transition = 'none'; $('backdrop').style.transition = 'none';
+    }
+    e.preventDefault();
+    var dt = e.timeStamp - d.lt; if (dt > 0) d.v = (t.clientY - d.ly) / dt;
+    d.ly = t.clientY; d.lt = e.timeStamp; d.dy = Math.max(0, dy);
+    el.style.transform = 'translateY(' + d.dy + 'px)';
+    $('backdrop').style.opacity = String(Math.max(0, 1 - d.dy / el.offsetHeight));
+  }, {passive: false});
+  el.addEventListener('touchend', function(e){
+    var q = d; d = null; if (!q || !q.on) return;
+    var fast = q.dy > 30 && q.v > 0 && e.timeStamp - q.lt < 100 && Math.max(q.v, q.dy / Math.max(1, e.timeStamp - q.t0)) > 0.35; // 짧게 튕기기
+    void el.offsetHeight; back();
+    if (fast || q.dy > Math.min(120, el.offsetHeight * 0.3)){ if (document.activeElement && el.contains(document.activeElement)) document.activeElement.blur(); closeSheet(); }
+  });
+  el.addEventListener('touchcancel', function(){ if (d && d.on) back(); d = null; });
+})();
 
 // 자주 쓴 시술 이름 (많이 쓴 순, 같으면 최근 순) — 글자를 치면 그 글자가 든 것만
 function memoChips(q){
